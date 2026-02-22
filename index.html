@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đại Chiến Lớp Học - Sinh Tử Môn (Perfect Version)</title>
+    
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <style>
+        :root { 
+            --bg: #f4f6f9; --card-bg: #ffffff; --text: #2c3e50; 
+            --ans-a: #e21b3c; --ans-b: #1368ce; --ans-c: #d89e00; --ans-d: #26890c;
+            --t1: #ff4757; --t2: #1e90ff; --t3: #2ed573; --t4: #ffa502;
+        }
+        body { margin: 0; font-family: 'Segoe UI', Tahoma, sans-serif; background-color: var(--bg); color: var(--text); display: flex; flex-direction: column; height: 100vh; overflow: hidden; position: relative; transition: background 0.3s;}
+        h1, h2, h3 { text-align: center; margin: 10px 0; color: var(--text); }
+        
+        .screen { display: none; width: 100%; height: 100%; flex-direction: column; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box; }
+        .active { display: flex; }
+        
+        .team-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; width: 100%; max-width: 500px; margin-top: 20px; }
+        .team-btn { height: 120px; font-size: 2rem; border-radius: 15px; font-weight: bold; color: white; cursor: pointer; border: none; transition: 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .team-btn:hover { transform: translateY(-3px); box-shadow: 0 6px 12px rgba(0,0,0,0.15); }
+        .t1 { background: var(--t1); } .t2 { background: var(--t2); } .t3 { background: var(--t3); } .t4 { background: var(--t4); }
+
+        #secret-admin-btn { position: absolute; bottom: 0; right: 0; width: 80px; height: 80px; cursor: pointer; z-index: 9999; background: transparent; }
+        #countdown-screen { background: rgba(255,255,255,0.95); color: #333; font-size: 15rem; font-weight: bold; z-index: 100; position: absolute; }
+
+        .question-box { background: var(--card-bg); border-radius: 20px; padding: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); margin-bottom: 20px; max-width: 1000px; width: 100%; text-align: center; border: 1px solid #ddd;}
+        .question-text { font-size: 2.5rem; font-weight: bold; color: var(--text); margin: 0; line-height: 1.3;}
+        .mobile-question-text { font-size: 1.4rem; font-weight: bold; color: var(--text); margin-bottom: 15px; text-align: center; background: var(--card-bg); padding: 15px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); width: 100%; max-width: 500px; border: 1px solid #ddd;}
+
+        .ans-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; width: 100%; max-width: 1100px; }
+        .ans-btn-tv { border-radius: 15px; color: white; display: flex; align-items: center; padding: 25px 30px; border: none; font-size: 2rem; font-weight: bold; box-shadow: 0 5px 0 rgba(0,0,0,0.2); }
+        .ans-btn-tv span { font-size: 2.5rem; margin-right: 20px; background: rgba(0,0,0,0.2); border-radius: 10px; width: 60px; height: 60px; display: flex; justify-content: center; align-items: center; }
+        .ans-a { background: var(--ans-a); } .ans-b { background: var(--ans-b); } .ans-c { background: var(--ans-c); } .ans-d { background: var(--ans-d); }
+        
+        .player-ans-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; width: 100%; max-width: 500px; }
+        .player-ans-btn { height: 100px; border-radius: 15px; color: white; border: none; display: flex; flex-direction: column; justify-content: center; align-items: center; font-size: 1.1rem; font-weight: bold; box-shadow: 0 4px 0 rgba(0,0,0,0.2); cursor: pointer; padding: 10px; }
+        .player-ans-btn b { font-size: 2rem; margin-bottom: 5px;}
+
+        #admin-hp-bar { position: absolute; bottom: 0; left: 0; width: 100%; height: 14vh; background: var(--card-bg); display: flex; justify-content: space-around; align-items: center; border-top: 2px solid #e0e6ed; box-shadow: 0 -5px 20px rgba(0,0,0,0.05); }
+        .hp-col { width: 22%; text-align: center; font-size: 1.6rem; font-weight: bold; position: relative; color: #333; }
+        .hp-fill-bg { background: #ecf0f1; height: 30px; border-radius: 15px; overflow: hidden; margin-top: 8px; border: 1px solid #bdc3c7; position: relative;}
+        .hp-fill { height: 100%; transition: width 0.5s ease-in-out; }
+        .hp-text-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; font-size: 1.2rem; color: #fff; text-shadow: 0 0 3px #000;}
+        .buff-icons { position: absolute; top: -45px; right: 0; left: 0; font-size: 2.2rem; white-space: nowrap;}
+        
+        #mobile-hp-bar { display: flex; justify-content: space-between; width: 100%; max-width: 500px; margin-bottom: 15px; background: var(--card-bg); padding: 10px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); border: 1px solid #ddd;}
+        .mob-hp-col { font-size: 1.1rem; font-weight: bold; text-align: center; display: flex; flex-direction: column; color: #333;}
+        .mob-icons { font-size: 1.3rem; height: 25px; }
+
+        #player-status { font-size: 1.5rem; text-align: center; color: #7f8c8d; padding: 10px; font-weight: bold; line-height: 1.4; }
+        .btn-primary { background: #3498db; color: white; font-size: 1.5rem; padding: 15px 40px; border: none; border-radius: 12px; font-weight: bold; cursor: pointer; box-shadow: 0 5px 0 #2980b9; margin-top: 20px; transition: 0.1s;}
+        .btn-primary:active { transform: translateY(5px); box-shadow: none;}
+        
+        .chests-container { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; max-width: 900px; width: 100%; }
+        .chest-item { font-size: 2.2rem; cursor: pointer; transition: 0.2s; background: white; padding: 5px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); display: flex; justify-content: center; align-items: center; width: 50px; height: 50px; border: 2px solid #ddd;}
+        .chest-item:hover { transform: scale(1.15); box-shadow: 0 8px 15px rgba(0,0,0,0.2); z-index: 10; border-color: #3498db;}
+        
+        .target-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; width: 100%; max-width: 500px; margin-top: 20px; }
+        .target-btn { height: 70px; font-size: 1.5rem; border-radius: 12px; background: var(--card-bg); border: 2px solid #bdc3c7; color: var(--text); font-weight: bold; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.05); transition: 0.2s;}
+        .target-btn:hover { border-color: var(--t2); color: var(--t2); }
+
+        .tier-legend { color: #f1c40f; text-shadow: 0 0 10px rgba(241,196,15,0.5); font-weight: bold;}
+        .tier-vip { color: #e74c3c; font-weight: bold;}
+        .tier-epic { color: #9b59b6; font-weight: bold;}
+        .tier-common { color: #34495e; font-weight: bold;}
+
+        .desc-text { font-size: 1.5rem; color: #34495e; background: #ecf0f1; padding: 15px; border-radius: 10px; margin: 15px 0; display: inline-block; max-width: 90%; border-left: 5px solid #3498db; line-height: 1.4; font-style: italic;}
+
+        #screen-winner { background: #2c3e50; color: white; text-align: center; }
+        .win-title { font-size: 5rem; color: #f1c40f; text-shadow: 0 0 20px rgba(241,196,15,0.5); margin-bottom: 20px; animation: blink 1s infinite alternate; }
+        
+        #lobby-notifications { width: 80%; max-width: 800px; height: 200px; overflow-y: auto; background: white; border: 2px solid #27ae60; border-radius: 10px; padding: 15px; margin-top: 20px; text-align: left; font-size: 1.3rem; color: #2c3e50; font-weight: bold; }
+        .new-join { animation: slideIn 0.5s ease-out; margin-bottom: 8px; color: #27ae60; border-bottom: 1px solid #eee; padding-bottom: 5px;}
+        
+        .sd-shake { animation: shake 0.4s infinite; background: #ffcccc !important; }
+        
+        @keyframes blink { from { opacity: 0.8; transform: scale(1); } to { opacity: 1; transform: scale(1.02); } }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes shake { 0% { transform: translate(2px, 2px) rotate(0deg); } 10% { transform: translate(-2px, -3px) rotate(-1deg); } 20% { transform: translate(-4px, 0px) rotate(1deg); } 30% { transform: translate(4px, 3px) rotate(0deg); } 40% { transform: translate(2px, -2px) rotate(1deg); } 50% { transform: translate(-2px, 3px) rotate(-1deg); } 100% { transform: translate(2px, -3px) rotate(-1deg); } }
+    </style>
+</head>
+<body>
+
+    <div id="screen-player-team" class="screen active">
+        <h1>THIẾT LẬP NHÂN VẬT</h1>
+        <div style="margin-bottom: 25px;">
+            <label style="display: block; margin-bottom: 10px; font-weight: bold; font-size: 1.2rem;">HỌ VÀ TÊN:</label>
+            <input type="text" id="player-name-input" placeholder="Ví dụ: Minh Nguyên" style="width: 80%; max-width: 400px; height: 50px; font-size: 1.5rem; text-align: center; border-radius: 10px; border: 2px solid #ccc; outline: none;">
+        </div>
+        <label style="display: block; margin-bottom: 10px; font-weight: bold; font-size: 1.2rem;">BẠN ĐANG NGỒI Ở TỔ MẤY?</label>
+        <div class="team-grid">
+            <button class="team-btn t1" onclick="selectTeam(1)">TỔ 1</button>
+            <button class="team-btn t2" onclick="selectTeam(2)">TỔ 2</button>
+            <button class="team-btn t3" onclick="selectTeam(3)">TỔ 3</button>
+            <button class="team-btn t4" onclick="selectTeam(4)">TỔ 4</button>
+        </div>
+        <div id="secret-admin-btn" onclick="initAdmin()"></div>
+    </div>
+
+    <div id="screen-admin-lobby" class="screen">
+        <h1 style="font-size: 4.5rem; color: #2c3e50;">TRUNG TÂM ĐIỀU KHIỂN</h1>
+        <p style="font-size: 1.8rem; color: #7f8c8d;">Hãy đợi các chiến binh đăng nhập đầy đủ.</p>
+        <div id="lobby-notifications"><div style="text-align:center; color:#7f8c8d; font-style:italic;">--- Hệ thống đang chờ kết nối ---</div></div>
+        <button class="btn-primary" style="font-size: 2rem; padding: 20px 60px;" onclick="adminStartGame()">BẮT ĐẦU TRẬN CHIẾN</button>
+    </div>
+
+    <div id="countdown-screen" class="screen"><span id="countdown-number">3</span></div>
+
+    <div id="screen-admin-game" class="screen" style="justify-content: flex-start; padding-top: 30px;">
+        <div class="question-box" id="tv-question-box">
+            <div id="admin-question-text" class="question-text">Đang tải câu hỏi...</div>
+        </div>
+        <div id="admin-question-options" class="ans-grid">
+            <div class="ans-btn-tv ans-a"><span>A</span> <div id="tv-opt-a">A</div></div>
+            <div class="ans-btn-tv ans-b"><span>B</span> <div id="tv-opt-b">B</div></div>
+            <div class="ans-btn-tv ans-c"><span>C</span> <div id="tv-opt-c">C</div></div>
+            <div class="ans-btn-tv ans-d"><span>D</span> <div id="tv-opt-d">D</div></div>
+        </div>
+        <div id="admin-chests-area" style="display: none; flex-direction: column; align-items: center; width: 100%;">
+            <h2 id="admin-chest-msg" style="font-size: 2.5rem; text-align: center; color: #2c3e50; margin: 5px 0;">ĐANG CHỌN RƯƠNG...</h2>
+            <div id="admin-chests" class="chests-container"></div>
+            <button id="btn-next-question" class="btn-primary" style="display:none; font-size: 1.8rem;" onclick="adminNextQuestion()">CÂU TIẾP THEO ➡️</button>
+        </div>
+        <div id="admin-hp-bar"></div>
+    </div>
+
+    <div id="screen-player-game" class="screen" style="justify-content: flex-start;">
+        <div id="mobile-hp-bar"></div>
+        <div id="mob-q-text" class="mobile-question-text" style="display:none;">Đang đợi câu hỏi...</div>
+        <div id="player-status" style="margin: 5px 0;">Vui lòng đợi quản trò...</div>
+        
+        <div id="player-answers" class="player-ans-grid" style="display: none;">
+            <button class="player-ans-btn ans-a" onclick="submitAnswer('A')"><b>A</b> <span id="pl-opt-a">...</span></button>
+            <button class="player-ans-btn ans-b" onclick="submitAnswer('B')"><b>B</b> <span id="pl-opt-b">...</span></button>
+            <button class="player-ans-btn ans-c" onclick="submitAnswer('C')"><b>C</b> <span id="pl-opt-c">...</span></button>
+            <button class="player-ans-btn ans-d" onclick="submitAnswer('D')"><b>D</b> <span id="pl-opt-d">...</span></button>
+        </div>
+        <div id="player-chests" class="chests-container" style="display: none;"></div>
+        <div id="player-targets" class="target-grid" style="display: none;">
+            <button class="target-btn t1" onclick="playerSelectTarget(1)">TỔ 1</button>
+            <button class="target-btn t2" onclick="playerSelectTarget(2)">TỔ 2</button>
+            <button class="target-btn t3" onclick="playerSelectTarget(3)">TỔ 3</button>
+            <button class="target-btn t4" onclick="playerSelectTarget(4)">TỔ 4</button>
+        </div>
+    </div>
+
+    <div id="screen-winner" class="screen">
+        <h1 class="win-title">🏆 NHÀ VÔ ĐỊCH 🏆</h1>
+        <h2 id="winner-name" style="font-size: 4rem; color:#fff">TỔ ... ĐÃ SỐNG SÓT</h2>
+        <button class="btn-primary" style="font-size: 2rem; padding: 20px 50px;" onclick="location.reload()">CHƠI VÁN MỚI</button>
+    </div>
+
+    <script>
+        // 1. CẤU HÌNH FIREBASE
+        const firebaseConfig = {
+            apiKey: "AIzaSyDlHl7_3oJvsTTRMTL7XbWqkyVYwUodMPc",
+            authDomain: "daichienlophoc-4fd60.firebaseapp.com",
+            databaseURL: "https://daichienlophoc-default-rtdb.firebaseio.com",
+            projectId: "daichienlophoc-4fd60"
+        };
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        // 2. KHO CÂU HỎI
+        const allQuestions = [
+            { q: "What is 'Lì xì' called in English?", a: "Lucky money", b: "Happy money", c: "Red envelope", d: "Both A and C", ans: "D" },
+            { q: "Which flower is traditional for Tet in Northern Vietnam?", a: "Apricot blossom", b: "Peach blossom", c: "Lotus", d: "Orchid", ans: "B" },
+            { q: "Which flower is traditional for Tet in Southern Vietnam?", a: "Peach blossom", b: "Apricot blossom", c: "Daisy", d: "Rose", ans: "B" },
+            { q: "What is 'Bánh chưng' made of?", a: "Sticky rice, mung beans, pork", b: "Rice, beef, beans", c: "Sticky rice, chicken", d: "Noodles, pork", ans: "A" },
+            { q: "What do people usually do before Tet?", a: "Clean the house", b: "Buy new clothes", c: "Cook traditional food", d: "All of the above", ans: "D" },
+            { q: "What does the word 'Tet' mean?", a: "New Year", b: "Festival of the First Morning", c: "Spring Season", d: "Moon Festival", ans: "B" },
+            { q: "What color is considered lucky during Tet?", a: "White", b: "Black", c: "Red", d: "Blue", ans: "C" },
+            { q: "What animal represents the year 2024?", a: "Cat", b: "Dragon", c: "Snake", d: "Horse", ans: "B" },
+            { q: "What is 'Mâm ngũ quả'?", a: "A tray of five fruits", b: "A five-course meal", c: "Five types of flowers", d: "Five lucky money envelopes", ans: "A" },
+            { q: "Who is the first person to enter a house on New Year's Day?", a: "The host", b: "The first caller (Xông đất)", c: "The oldest person", d: "A child", ans: "B" },
+            { q: "Thành phố nào được gọi là 'Thành phố mờ sương'?", a: "Đà Lạt", b: "Sapa", c: "Tam Đảo", d: "Cả A và B", ans: "B" },
+            { q: "Tác phẩm 'Tắt đèn' của nhà văn nào?", a: "Nam Cao", b: "Ngô Tất Tố", c: "Vũ Trọng Phụng", d: "Thạch Lam", ans: "B" },
+            { q: "Trong bảng tuần hoàn, ký hiệu hóa học của Vàng là gì?", a: "Ag", b: "Au", c: "Fe", d: "Cu", ans: "B" },
+            { q: "Hành tinh nào gần Mặt Trời nhất?", a: "Sao Kim", b: "Sao Thủy", c: "Sao Trái Đất", d: "Sao Hỏa", ans: "B" },
+            { q: "Quốc gia nào có dân số đông nhất thế giới (2023)?", a: "Trung Quốc", b: "Ấn Độ", c: "Mỹ", d: "Indonesia", ans: "B" },
+            { q: "Ai là người phát minh ra bóng đèn sợi đốt?", a: "Nikola Tesla", b: "Thomas Edison", c: "Alexander Graham Bell", d: "Albert Einstein", ans: "B" },
+            { q: "Tên gọi cũ của thủ đô Hà Nội là gì?", a: "Thăng Long", b: "Phú Xuân", c: "Đông Quan", d: "Cả A và C", ans: "D" },
+            { q: "Châu lục nào lớn nhất thế giới?", a: "Châu Phi", b: "Châu Mỹ", c: "Châu Á", d: "Châu Âu", ans: "C" },
+            { q: "Năm 1911, Bác Hồ ra đi tìm đường cứu nước tại bến cảng nào?", a: "Nhà Rồng", b: "Bạch Đằng", c: "Hải Phòng", d: "Đà Nẵng", ans: "A" },
+            { q: "Đỉnh núi nào được mệnh danh là 'Nóc nhà thế giới'?", a: "K2", b: "Everest", c: "Fansipan", d: "Lhotse", ans: "B" },
+            { q: "Định lý cuối cùng của Fermat được giải quyết bởi ai?", a: "Andrew Wiles", b: "Grigori Perelman", c: "Terence Tao", d: "John Nash", ans: "A" },
+            { q: "Bức tranh 'Guernica' nổi tiếng là tác phẩm của ai?", a: "Salvador Dalí", b: "Pablo Picasso", c: "Joan Miró", d: "Francisco Goya", ans: "B" },
+            { q: "Cấu trúc DNA được khám phá vào năm nào?", a: "1928", b: "1944", c: "1953", d: "1962", ans: "C" },
+            { q: "Đế quốc nào rộng lớn nhất trong lịch sử nhân loại?", a: "Đế quốc La Mã", b: "Đế quốc Mông Cổ", c: "Đế quốc Anh", d: "Đế quốc Nga", ans: "C" },
+            { q: "Nhà triết học nào đã nói câu 'Tôi tư duy, nên tôi tồn tại'?", a: "Socrates", b: "Plato", c: "Aristotle", d: "René Descartes", ans: "D" }
+        ];
+
+        // 3. KHO VẬT PHẨM (Đã có mô tả rõ ràng & Đầy đủ 100 món)
+        const goodItems = [
+            { id: "g1", name: "🗡️ KIẾM GỖ", desc: "Sát thương nhẹ: Chém 1 tổ mục tiêu mất 20 HP.", type: "target", tier: "Common", flatDmg: 20 },
+            { id: "g2", name: "🍵 TRÀ ĐÁ", desc: "Giải khát cơ bản: Hồi phục ngay lập tức 20 HP cho tổ.", type: "self", tier: "Common", flatHeal: 20 },
+            { id: "g3", name: "🧧 LÌ XÌ NHỎ", desc: "Thử vận may: Nhận ngẫu nhiên từ 10 đến 30 HP.", type: "self", tier: "Common", randHeal: [10, 30] },
+            { id: "g4", name: "🧣 ÁO LEN", desc: "Giữ ấm cơ thể: Hồi phục 30 HP.", type: "self", tier: "Common", flatHeal: 30 },
+            { id: "g5", name: "💊 VIÊN C SỦI", desc: "Tăng sức đề kháng: Hồi 15 HP.", type: "self", tier: "Common", flatHeal: 15 },
+            { id: "g6", name: "🥯 BÁNH MÌ", desc: "Lót dạ lúc đói: Hồi 10 HP.", type: "self", tier: "Common", flatHeal: 10 },
+            { id: "g7", name: "🏹 CUNG TIÊN", desc: "Bắn từ xa: Khến 1 Tổ mục tiêu mất 15 HP.", type: "target", tier: "Common", flatDmg: 15 },
+            { id: "shield", name: "🛡️ KHIÊN ÁNH SÁNG", desc: "Bảo vệ: Chặn hoàn toàn 1 đòn tấn công bất kỳ vào Tổ bạn.", type: "self", tier: "Epic" },
+            { id: "vampire", name: "🧛 MA CÀ RỒNG", desc: "Hút máu: Chém mục tiêu 30 HP, Tổ bạn được hồi lại 15 HP.", type: "target", tier: "Epic", flatDmg: 30 },
+            { id: "lucky_epic", name: "🍀 CỎ 4 LÁ", desc: "Chúc phúc: Lượt trả lời đúng tiếp theo CHẮC CHẮN mở rương từ EPIC trở lên.", type: "self", tier: "Epic" },
+            { id: "g12", name: "🧪 HUYẾT THANH", desc: "Thanh tẩy: Hồi ngẫu nhiên HP và xóa cảm giác sợ hãi.", type: "self", tier: "Epic", randHeal: [25, 45] },
+            { id: "g13", name: "🗡️ KIẾM SẮT", desc: "Vũ khí sắc bén: Chém mục tiêu mất 40 HP.", type: "target", tier: "Epic", flatDmg: 40 },
+            { id: "g14", name: "💖 NƯỚC THẦN", desc: "Dòng suối sinh mệnh: Hồi phục mạnh mẽ 45 HP.", type: "self", tier: "Epic", flatHeal: 45 },
+            { id: "g20", name: "🏦 SỔ TIẾT KIỆM", desc: "Sinh lời: Từ giờ mỗi lượt trôi qua tự động cộng 5 HP cho Tổ bạn.", type: "self", tier: "Epic" },
+            { id: "g16", name: "🐉 HƠI THỞ RỒNG", desc: "Sát thương phần trăm: Thiêu rụi 30% MÁU HIỆN TẠI của tổ mục tiêu.", type: "target", tier: "VIP", percDmg: 0.3 },
+            { id: "g17", name: "🍷 CHÉN THÁNH", desc: "Phép màu: Hồi phục 40% số máu MÀ TỔ BẠN ĐÃ MẤT (Càng ít máu hồi càng nhiều).", type: "self", tier: "VIP", percHeal: 0.4 },
+            { id: "revive", name: "💎 GIÁP HỒI SINH", desc: "Mạng dự bị: Nếu Tổ bị tiêu diệt, lập tức sống lại với 30 HP.", type: "self", tier: "VIP" },
+            { id: "swap", name: "🔄 ĐỔI MÁU", desc: "Ngoạn mục: Hoán đổi toàn bộ lượng máu hiện tại của Tổ bạn với 1 tổ bất kỳ.", type: "target", tier: "VIP" },
+            { id: "guarantee_legend", name: "🎫 VÉ CHỢ ĐEN", desc: "Hối lộ: Lượt trả lời đúng tiếp theo, Tổ bạn CHẮC CHẮN sẽ mở ra RƯƠNG LEGEND!", type: "self", tier: "VIP" },
+            { id: "g27", name: "📈 QUỸ ĐẦU TƯ", desc: "Liều ăn nhiều: Tự trừ 50 HP. Nếu sống sót qua 5 câu sẽ nhận lại 200 HP.", type: "self", tier: "VIP" },
+            { id: "glory", name: "🌟 HÀO QUANG VĨNH CỬU", desc: "Chân ái: Hồi đầy 100 HP, đồng thời nhận 1 Khiên ánh sáng.", type: "self", tier: "Legend" },
+            { id: "phoenix", name: "🔥 PHƯỢNG HOÀNG CỐT", desc: "Bảo vật tối thượng: Tự động hồi sinh với FULL 100 HP khi bị tiêu diệt!", type: "self", tier: "Legend" },
+            { id: "poseidon", name: "🔱 ĐINH BA POSEIDON", desc: "Sát thương khổng lồ: Trừ đi 50% MÁU HIỆN TẠI của mục tiêu.", type: "target", tier: "Legend", percDmg: 0.5 },
+            { id: "tax", name: "💸 THUẾ THÂN", desc: "Trấn lột: Tước đoạt 15 HP của TẤT CẢ các tổ khác để cộng dồn vào máu của mình.", type: "self", tier: "Legend" },
+            { id: "temple", name: "⛪ THÁNH ĐƯỜNG", desc: "Bảo hộ tuyệt đối: Tổ bạn sẽ miễn nhiễm hoàn toàn mọi sát thương trong 2 câu hỏi tiếp theo.", type: "self", tier: "Legend" }
+        ];
+
+        const badItems = [
+            { id: "b1", name: "🧨 PHÁO TÉP", desc: "Nổ nhẹ: Bạn lỡ tay kích nổ pháo, Tổ bị trừ 15 HP.", type: "self", tier: "Common", flatDmg: 15 },
+            { id: "strip", name: "🌪️ GIÓ ĐỘC", desc: "Quét sạch: Cơn gió lạ thổi bay KHIÊN BẢO VỆ và các bùa may mắn đang có.", type: "self", tier: "Common" },
+            { id: "b3", name: "🧊 CỤC ĐÁ", desc: "Xui xẻo: Đá rơi trúng đầu, mất ngẫu nhiên từ 5 đến 15 HP.", type: "self", tier: "Common", randDmg: [5, 15] },
+            { id: "b4", name: "🐝 ONG ĐỐT", desc: "Đau điếng: Bị ong chích sưng mặt, tự mất 8 HP.", type: "self", tier: "Common", flatDmg: 8 },
+            { id: "b8", name: "💣 MÌN TỰ CHẾ", desc: "Sát thương lớn: Mở sai rương, mìn nổ hất văng 35 HP của tổ bạn.", type: "self", tier: "Epic", flatDmg: 35 },
+            { id: "poison", name: "🐍 TRÚNG ĐỘC", desc: "Chất độc lan tỏa: Tổ bạn bị trừ 5 HP mỗi lượt trong 3 lượt tiếp theo.", type: "self", tier: "Epic" },
+            { id: "freeze", name: "❄️ TỰ ĐÓNG BĂNG", desc: "Lạnh cóng: Tổ bạn bị đóng băng tay, KHÔNG THỂ BẤM MÁY ở câu tiếp theo!", type: "self", tier: "Epic" },
+            { id: "chains", name: "🔗 XÍCH ĐỒNG TÂM", desc: "Chết chùm: Chọn 1 Tổ khác. Lần tới Tổ bạn mất máu, họ cũng sẽ mất Y HỆT.", type: "target", tier: "Epic" },
+            { id: "b15", name: "🚀 BOM HẸN GIỜ", desc: "Hủy diệt: BÙMMMM! Tổ bạn tự nổ mất thẳng 60 HP.", type: "self", tier: "VIP", flatDmg: 60 },
+            { id: "inflation", name: "📉 LẠM PHÁT", desc: "Suy thoái: Mọi nguồn HỒI MÁU của tổ bạn từ nay bị GIẢM 50% tác dụng.", type: "self", tier: "VIP" },
+            { id: "volcano", name: "🔥 NÚI LỬA", desc: "Nóng rực: Tổ bạn bị trừ 10 HP mỗi lượt cho đến khi trả lời ĐÚNG 1 câu.", type: "self", tier: "VIP" },
+            { id: "b21", name: "💣 BOM CẢM TỬ", desc: "Trả thù: Nếu Tổ bạn chết, tất cả các Tổ khác sẽ bị nổ mất 20% máu!", type: "self", tier: "VIP" },
+            
+            // ĐÃ NÂNG CẤP HỐ ĐEN TỬ THẦN
+            { id: "blackhole", name: "🌌 HỐ ĐEN TỬ THẦN", desc: "Bị hút sạch: Máu về đúng 1 HP! Nhưng nhận Ý Chí (+20HP/đúng, tối đa 150HP) và 1 KHIÊN MIỄN TỬ!", type: "self", tier: "Legend" },
+            
+            { id: "gaia", name: "🌋 THỊNH NỘ GAIA", desc: "Thảm họa: Trừ 30% MÁU của TẤT CẢ các Tổ trên sân (Kể cả bạn)!", type: "self", tier: "Legend" },
+            { id: "joker", name: "🤡 LÁ BÀI JOKER", desc: "Ép buộc: Bắt buộc ĐỔI MÁU Tổ mình với 1 Tổ khác (Cẩn thận chọn nhầm đội ít máu hơn).", type: "target", tier: "Legend" }
+        ];
+
+        let myRole = "", myTeam = 0, myName = "", currentQuestion = null;
+        let localTeamsData = {}, localWinnerTeam = null, localWinnerCorrect = false, localChestItem = null, localSuddenDeath = false, localWinnerName = "";
+        let globalDrawnItems = []; 
+        let sdTriggeredLocally = false; // Biến chống loop Sudden Death
+
+        function showScreen(id) { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); document.getElementById(id).classList.add('active'); }
+
+        function playCountdown(callback) {
+            let cd = document.getElementById('countdown-screen'); let num = document.getElementById('countdown-number');
+            cd.style.display = 'flex'; let count = 3; num.innerText = count;
+            let timer = setInterval(() => {
+                count--; if(count > 0) num.innerText = count; else { clearInterval(timer); cd.style.display = 'none'; callback(); }
+            }, 1000);
+        }
+
+        function getTierColor(tier) {
+            if(tier === "Legend") return "tier-legend"; if(tier === "VIP") return "tier-vip";
+            if(tier === "Epic") return "tier-epic"; return "tier-common";
+        }
+
+        function checkWinCondition(teams) {
+            let aliveTeams = [];
+            for(let i=1; i<=4; i++) { if(teams[i] && teams[i].hp > 0) aliveTeams.push(i); }
+            if(aliveTeams.length <= 1) { if(myRole === 'admin') db.ref('state').set('endgame'); return true; }
+            return false;
+        }
+
+        function listenToGameState() {
+            db.ref('currentQ').on('value', snap => { currentQuestion = snap.val(); });
+            db.ref('winnerTeam').on('value', snap => { localWinnerTeam = snap.val(); });
+            db.ref('winnerName').on('value', snap => { localWinnerName = snap.val() || "Thành viên"; }); 
+            db.ref('winnerCorrect').on('value', snap => { localWinnerCorrect = snap.val(); });
+            db.ref('chestItem').on('value', snap => { localChestItem = snap.val(); });
+            db.ref('drawnItems').on('value', snap => { globalDrawnItems = snap.val() || []; });
+            
+            db.ref('suddenDeath').on('value', snap => { localSuddenDeath = snap.val() || false; });
+            
+            db.ref('teamsData').on('value', snap => { 
+                localTeamsData = snap.val() || {}; 
+                let maxHp = 100;
+                for(let i=1; i<=4; i++) if(localTeamsData[i] && localTeamsData[i].hp > maxHp) maxHp = localTeamsData[i].hp;
+
+                if(myRole === 'admin') {
+                    let html = '';
+                    for(let i=1; i<=4; i++) {
+                        let t = localTeamsData[i]; if(!t) continue;
+                        let icons = (t.shield?"🛡️":"")+(t.frozen?"❄️":"")+(t.poison>0?`🐍(${t.poison})`:"")+(t.gambit?"⚖️":"")+(t.linkTarget?`🔗(T${t.linkTarget})`:"")+(t.revive?"💎":"")+(t.phoenix?"🔥":"")+(t.luckyBuff?"🍀":"")+(t.guaranteeLegend?"🎫":"")+(t.volcano?"🌋":"")+(t.willPower?"✨":"")+(t.savings?"🏦":"")+(t.invest>0?`📈(${t.invest})`:"")+(t.deathBomb?"💣":"")+(t.invincible>0?`⛪`:"");
+                        let fillPercent = (t.hp / maxHp) * 100;
+                        let deadStyle = t.hp <= 0 ? "opacity:0.3; filter: grayscale(100%);" : "";
+
+                        html += `
+                            <div class="hp-col" style="${deadStyle}">
+                                <div class="buff-icons">${icons}</div>
+                                <b style="color:var(--t${i}); font-size: 2rem; display: block;">TỔ ${i}</b>
+                                <div class="hp-fill-bg">
+                                    <div class="hp-fill" style="width:${fillPercent}%; background:var(--t${i});"></div>
+                                    <div class="hp-text-overlay">${Math.round(t.hp)} HP</div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                    document.getElementById('admin-hp-bar').innerHTML = html;
+                }
+                
+                if(myRole === 'player') {
+                    let mHtml = '';
+                    for(let i=1; i<=4; i++) {
+                        let t = localTeamsData[i]; if(!t) continue;
+                        let icons = (t.shield?"🛡️":"")+(t.frozen?"❄️":"");
+                        let deadStyle = t.hp <= 0 ? "opacity:0.3; color:red;" : `color:var(--t${i});`;
+
+                        mHtml += `<div class="mob-hp-col" style="${deadStyle}"><span class="mob-icons">${icons}</span><span>Tổ ${i}</span><span>${Math.round(t.hp)}</span></div>`;
+                        
+                        let tBtn = document.getElementById(`t-btn-${i}`);
+                        if(tBtn) {
+                            if(t.hp <= 0 || i === myTeam) { tBtn.disabled = true; tBtn.style.opacity = 0.3; }
+                            else { tBtn.disabled = false; tBtn.style.opacity = 1; }
+                        }
+                    }
+                    document.getElementById('mobile-hp-bar').innerHTML = mHtml;
+                }
+            });
+
+            db.ref('state').on('value', snap => {
+                let state = snap.val(); if(!state) return;
+                let q = currentQuestion;
+
+                if(state === 'lobby' && myRole === 'player') {
+                    document.getElementById('player-answers').style.display = 'none'; document.getElementById('mob-q-text').style.display = 'none';
+                    document.getElementById('player-status').innerText = "Vui lòng đợi Quản trò bắt đầu...";
+                }
+
+                // CẢNH BÁO SUDDEN DEATH ĐỒNG BỘ
+                else if (state === 'sd_warning') {
+                    if (myRole === 'admin') {
+                        showScreen('screen-admin-game');
+                        document.getElementById('tv-question-box').style.display = 'block';
+                        document.getElementById('admin-question-options').style.display = 'none';
+                        document.getElementById('admin-chests-area').style.display = 'none';
+                        document.getElementById('admin-question-text').innerHTML = "<span style='color:#e74c3c; font-size:4rem; text-shadow: 0 0 10px red;'>🚨 VÒNG SINH TỬ BẮT ĐẦU 🚨</span><br><span style='font-size:2rem; color:#333;'>Tất cả Tổ bị tước 80% máu!<br>Luật mới: Trả lời ĐÚNG được cộng 15 HP!</span>";
+                        document.body.classList.add('sd-shake');
+                    }
+                    else if (myRole === 'player') {
+                        showScreen('screen-player-game');
+                        document.getElementById('player-answers').style.display = 'none';
+                        document.getElementById('player-chests').style.display = 'none';
+                        document.getElementById('player-targets').style.display = 'none';
+                        document.getElementById('mob-q-text').style.display = 'block';
+                        document.getElementById('mob-q-text').innerHTML = "<b>🚨 VÒNG SINH TỬ 🚨<br>Còn 20% máu!</b>";
+                        document.getElementById('player-status').innerText = "Cảnh báo khẩn cấp...";
+                    }
+                }
+
+                else if(state === 'countdown' || state === 'countdown_retry') {
+                    document.body.classList.remove('sd-shake'); // Tắt rung
+                    if(!q) return;
+                    if(myRole === 'admin') {
+                        showScreen('screen-admin-game'); document.getElementById('tv-question-box').style.display = 'block'; document.getElementById('admin-chests-area').style.display = 'none'; document.getElementById('admin-question-options').style.display = 'grid';
+                        document.getElementById('tv-opt-a').innerText = q.a; document.getElementById('tv-opt-b').innerText = q.b; document.getElementById('tv-opt-c').innerText = q.c; document.getElementById('tv-opt-d').innerText = q.d;
+                        if(state === 'countdown') processRoundEffects();
+                    }
+                    if(myRole === 'player') {
+                        document.getElementById('player-answers').style.display = 'none'; document.getElementById('player-chests').style.display = 'none'; document.getElementById('player-targets').style.display = 'none';
+                        document.getElementById('mob-q-text').style.display = 'block'; document.getElementById('mob-q-text').innerText = q.q; document.getElementById('player-status').innerText = "Chuẩn bị...";
+                        document.getElementById('pl-opt-a').innerText = q.a; document.getElementById('pl-opt-b').innerText = q.b; document.getElementById('pl-opt-c').innerText = q.c; document.getElementById('pl-opt-d').innerText = q.d;
+                    }
+
+                    playCountdown(() => {
+                        if(myRole === 'admin') document.getElementById('admin-question-text').innerText = q.q;
+                        else if(myRole === 'player') {
+                            if(localTeamsData[myTeam] && localTeamsData[myTeam].hp <= 0) { document.getElementById('player-status').innerText = "💀 TỔ BẠN ĐÃ TỬ TRẬN!"; }
+                            else if(localTeamsData[myTeam] && localTeamsData[myTeam].frozen) { document.getElementById('player-status').innerText = "❄️ TỔ BẠN ĐANG BỊ ĐÓNG BĂNG!"; localTeamsData[myTeam].frozen = false; db.ref('teamsData').set(localTeamsData); } 
+                            else { document.getElementById('player-status').innerText = "HÃY BẤM NHANH NHẤT!"; document.getElementById('player-answers').style.display = 'grid'; }
+                        }
+                    });
+                }
+                
+                else if(state === 'chest') {
+                    if(myRole === 'admin') {
+                        document.getElementById('tv-question-box').style.display = 'none'; document.getElementById('admin-question-options').style.display = 'none';
+                        document.getElementById('admin-chests-area').style.display = 'flex'; document.getElementById('admin-chests').style.display = 'flex';
+                        
+                        document.getElementById('admin-chest-msg').innerText = localWinnerCorrect ? `${localWinnerName.toUpperCase()} (TỔ ${localWinnerTeam}) ĐÚNG! CHỌN RƯƠNG...` : `${localWinnerName.toUpperCase()} (TỔ ${localWinnerTeam}) SAI! CHỌN RƯƠNG PHẠT...`;
+                        document.getElementById('admin-chest-msg').style.color = localWinnerCorrect ? "#27ae60" : "#e74c3c";
+                        
+                        let chestHTML = "";
+                        for(let i=0;i<50;i++) chestHTML += localWinnerCorrect ? '<div class="chest-item" style="border-color: #f1c40f">🎁</div>' : '<div class="chest-item" style="background:#333; color:white; border-color: #e74c3c">⬛</div>';
+                        document.getElementById('admin-chests').innerHTML = chestHTML;
+                    } 
+                    else if(myRole === 'player') {
+                        document.getElementById('player-answers').style.display = 'none'; document.getElementById('mob-q-text').style.display = 'none';
+                        if(myTeam === localWinnerTeam) {
+                            document.getElementById('player-status').innerText = localWinnerCorrect ? "TỔ BẠN ĐÚNG! CHỌN 1 TRONG 50 RƯƠNG:" : "TỔ BẠN SAI! CHỌN 1 TRONG 50 RƯƠNG:";
+                            document.getElementById('player-status').style.color = localWinnerCorrect ? "#27ae60" : "#e74c3c";
+                            document.getElementById('player-chests').style.display = 'flex';
+                            
+                            let chestsHtml = "";
+                            for(let i=0; i<50; i++) {
+                                if(localWinnerCorrect) chestsHtml += `<div class="chest-item" style="border-color: #f1c40f" onclick="playerPickChest(true)">🎁</div>`;
+                                else chestsHtml += `<div class="chest-item" style="background:#333; color:white; border-color: #e74c3c" onclick="playerPickChest(false)">⬛</div>`;
+                            }
+                            document.getElementById('player-chests').innerHTML = chestsHtml;
+                        } else { document.getElementById('player-status').innerText = `Tổ ${localWinnerTeam} đang chọn rương...`; }
+                    }
+                }
+
+                else if(state === 'targeting') {
+                    if(myRole === 'admin') {
+                        document.getElementById('admin-chests').style.display = 'none';
+                        document.getElementById('admin-chest-msg').innerHTML = `TỔ ${localWinnerTeam} MỞ ĐƯỢC:<br><span style="font-size:4rem" class="${getTierColor(localChestItem.tier)}">${localChestItem.name}</span><br><div class="desc-text">${localChestItem.desc}</div><br><span style="color:#7f8c8d; font-size:1.5rem; margin-top:10px; display:block;">Đang chờ nhắm mục tiêu...</span>`;
+                    }
+                    else if(myRole === 'player') {
+                        document.getElementById('player-chests').style.display = 'none';
+                        if(myTeam === localWinnerTeam) {
+                            document.getElementById('player-status').innerHTML = `ĐÃ MỞ: <span class="${getTierColor(localChestItem.tier)}">${localChestItem.name}</span><br><div style="font-size:0.9rem; font-style:italic; margin-bottom:10px; color:#333;">${localChestItem.desc}</div><b>CHỌN 1 TỔ MỤC TIÊU KHÁC TỔ BẠN!</b>`;
+                            document.getElementById('player-targets').style.display = 'grid';
+                        } else { document.getElementById('player-status').innerText = `Tổ ${localWinnerTeam} đang nhắm mục tiêu...`; }
+                    }
+                }
+
+                else if(state === 'resolved') {
+                    db.ref('actionResult').once('value', snap => {
+                        let res = snap.val();
+                        if(myRole === 'admin') {
+                            document.getElementById('admin-chests').style.display = 'none';
+                            document.getElementById('admin-chest-msg').innerHTML = `<span style="font-size:3.5rem" class="${getTierColor(res.tier)}">${res.item}</span><br><div class="desc-text">${res.desc}</div><br><span style="color:#2c3e50; font-size: 2rem;">${res.detail}</span>`;
+                            if(localWinnerCorrect) document.getElementById('btn-next-question').style.display = 'block';
+                            else setTimeout(() => { db.ref('answer').set(null); db.ref('state').set('countdown_retry'); }, 6000);
+                        } 
+                        else if(myRole === 'player') {
+                            document.getElementById('player-targets').style.display = 'none'; document.getElementById('player-chests').style.display = 'none';
+                            document.getElementById('player-status').innerText = "Đã áp dụng hiệu ứng! Nhìn lên TV!";
+                        }
+                    });
+                }
+
+                else if(state === 'endgame') {
+                    showScreen('screen-winner');
+                    let alive = [];
+                    for(let i=1; i<=4; i++) if(localTeamsData[i] && localTeamsData[i].hp > 0) alive.push(i);
+                    if(alive.length === 1) { document.getElementById('winner-name').innerText = `👑 TỔ ${alive[0]} ĐÃ CHIẾN THẮNG 👑`; } 
+                    else { document.getElementById('winner-name').innerText = `💀 TẤT CẢ ĐỀU ĐÃ TỬ TRẬN 💀`; }
+                }
+            });
+        }
+
+        function processRoundEffects() {
+            let teams = localTeamsData; let changed = false;
+            
+            for(let i=1; i<=4; i++) {
+                let t = teams[i];
+                if(t && t.hp > 0) {
+                    if(t.invincible > 0) t.invincible -= 1;
+
+                    if(t.poison > 0) { t.hp = Math.max(0, t.hp - 5); t.poison -= 1; changed = true; }
+                    if(t.volcano) { t.hp = Math.max(0, t.hp - 10); changed = true; } 
+                    if(t.savings) { t.hp += 5; changed = true; } 
+                    if(t.invest > 0) { 
+                        t.invest -= 1; changed = true; 
+                        if(t.invest === 0) { t.hp += 200; } 
+                    }
+
+                    if(t.hp <= 0) {
+                        if(t.phoenix) { t.hp = 100; t.phoenix = false; changed = true; }
+                        else if(t.revive) { t.hp = 30; t.revive = false; changed = true; }
+                        else if(t.deathBomb) {
+                            t.deathBomb = false;
+                            for(let j=1; j<=4; j++) if(j!=i && teams[j].hp > 0) teams[j].hp = Math.max(1, Math.floor(teams[j].hp * 0.8));
+                            changed = true;
+                        }
+                    }
+                }
+            }
+            if(changed) { db.ref('teamsData').set(teams); checkWinCondition(teams); }
+        }
+
+        function initAdmin() {
+            myRole = "admin"; showScreen('screen-admin-lobby'); document.getElementById('secret-admin-btn').style.display = 'none'; 
+            db.ref().set({state:'lobby', usedQ:[], suddenDeath:false, drawnItems:[], teamsData:{
+                1: { hp: 100, shield: false, frozen: false, x2: false, poison: 0, gambit: false, linkTarget: 0, revive:false, phoenix:false, luckyBuff:false, guaranteeLegend:false, volcano:false, willPower:false, inflation:false, savings:false, invest:0, deathBomb:false, invincible:0 },
+                2: { hp: 100, shield: false, frozen: false, x2: false, poison: 0, gambit: false, linkTarget: 0, revive:false, phoenix:false, luckyBuff:false, guaranteeLegend:false, volcano:false, willPower:false, inflation:false, savings:false, invest:0, deathBomb:false, invincible:0 },
+                3: { hp: 100, shield: false, frozen: false, x2: false, poison: 0, gambit: false, linkTarget: 0, revive:false, phoenix:false, luckyBuff:false, guaranteeLegend:false, volcano:false, willPower:false, inflation:false, savings:false, invest:0, deathBomb:false, invincible:0 },
+                4: { hp: 100, shield: false, frozen: false, x2: false, poison: 0, gambit: false, linkTarget: 0, revive:false, phoenix:false, luckyBuff:false, guaranteeLegend:false, volcano:false, willPower:false, inflation:false, savings:false, invest:0, deathBomb:false, invincible:0 }
+            }});
+            listenToGameState();
+            
+            db.ref('answer').on('value', snap => {
+                let ans = snap.val();
+                if(ans && ans.team) {
+                    let isCorrect = (ans.choice === currentQuestion.ans);
+                    let t = localTeamsData[ans.team];
+                    
+                    if(isCorrect) {
+                        if(t.volcano) t.volcano = false;
+                        if(t.willPower) t.hp = Math.min(150, t.hp + 20); // Giới hạn Hồi Ý Chí không vượt quá 150 HP
+                        if(localSuddenDeath) t.hp += 15;
+                    } else {
+                        if(t.gambit) { t.hp = 0; t.gambit = false; } 
+                        if(t.hp <= 0) {
+                            if(t.phoenix) { t.hp = 100; t.phoenix = false; }
+                            else if(t.revive) { t.hp = 30; t.revive = false; }
+                            else if(t.deathBomb) { t.deathBomb = false; for(let j=1; j<=4; j++) if(j!=ans.team && localTeamsData[j].hp > 0) localTeamsData[j].hp = Math.max(1, Math.floor(localTeamsData[j].hp * 0.8)); }
+                        }
+                    }
+                    db.ref('teamsData').set(localTeamsData);
+                    db.ref('winnerTeam').set(ans.team); 
+                    db.ref('winnerName').set(ans.playerName || "Thành viên"); 
+                    db.ref('winnerCorrect').set(isCorrect);
+                    db.ref('state').set('chest'); 
+                    db.ref('answer').set(null); 
+                }
+            });
+
+            db.ref('lobbyEvent').on('value', snap => {
+                let event = snap.val();
+                if(event && event.msg && myRole === 'admin') {
+                    let notifBox = document.getElementById('lobby-notifications');
+                    if(notifBox) notifBox.innerHTML = `<div class="new-join">✅ ${event.msg}</div>` + notifBox.innerHTML;
+                }
+            });
+        }
+
+        function getNextRandomQuestion(callback) {
+            db.ref('usedQ').once('value', snap => {
+                let used = snap.val() || [];
+                
+                // FIXED BUG SUDDEN DEATH LOGIC
+                if(used.length === 15 && !sdTriggeredLocally) {
+                    sdTriggeredLocally = true; // Khóa Trigger
+                    db.ref('suddenDeath').set(true);
+                    
+                    // Clone Data Tránh Lỗi Reference
+                    let tms = JSON.parse(JSON.stringify(localTeamsData));
+                    for(let i=1; i<=4; i++) if(tms[i] && tms[i].hp > 0) tms[i].hp = Math.max(1, Math.floor(tms[i].hp * 0.2));
+                    db.ref('teamsData').set(tms);
+
+                    // Đổi state để TV và Mobile cùng hiển thị màn hình Rung Cảnh Báo
+                    db.ref('state').set('sd_warning');
+                    
+                    setTimeout(() => { getNextRandomQuestion(callback); }, 6000); 
+                    return; 
+                }
+                
+                if(used.length >= allQuestions.length) { alert("ĐÃ HẾT CÂU HỎI!"); return; }
+                let rIdx; do { rIdx = Math.floor(Math.random() * allQuestions.length); } while(used.includes(rIdx));
+                used.push(rIdx); db.ref('usedQ').set(used); db.ref('currentQ').set(allQuestions[rIdx]); callback();
+            });
+        }
+
+        function adminStartGame() { getNextRandomQuestion(() => db.ref('state').set('countdown')); }
+        function adminNextQuestion() { document.getElementById('btn-next-question').style.display = 'none'; getNextRandomQuestion(() => db.ref('state').set('countdown')); }
+
+        function selectTeam(teamId) {
+            let rawName = document.getElementById('player-name-input').value.trim();
+            if (rawName === "") { alert("Chiến binh chưa nhập tên!"); return; }
+            myName = rawName; myRole = "player"; myTeam = teamId;
+            db.ref('lobbyEvent').set({ msg: `${myName.toUpperCase()} đã gia nhập Tổ ${teamId}!`, time: Date.now() });
+            showScreen('screen-player-game'); document.getElementById('secret-admin-btn').style.display = 'none'; listenToGameState();
+        }
+
+        function submitAnswer(ans) { 
+            document.getElementById('player-answers').style.display = 'none'; 
+            document.getElementById('player-status').innerText = "Đã gửi tín hiệu! Chờ phán quyết..."; 
+            db.ref('answer').set({ team: myTeam, choice: ans, playerName: myName }); 
+        }
+
+        function playerPickChest(isCorrect) {
+            document.getElementById('player-chests').style.display = 'none';
+            let pool = isCorrect ? goodItems : badItems;
+            let myT = localTeamsData[myTeam];
+            
+            let chestSlots = [];
+            for(let i=0; i<15; i++) chestSlots.push("Common");
+            for(let i=0; i<13; i++) chestSlots.push("Epic");
+            for(let i=0; i<12; i++) chestSlots.push("VIP");
+            for(let i=0; i<10; i++) chestSlots.push("Legend");
+            
+            if(isCorrect) {
+                if(myT.guaranteeLegend) { chestSlots = ["Legend"]; myT.guaranteeLegend = false; }
+                else if(myT.luckyBuff) { chestSlots = ["Epic", "VIP", "Legend"]; myT.luckyBuff = false; }
+            }
+            
+            let pickedTier = chestSlots[Math.floor(Math.random() * chestSlots.length)];
+            let filteredPool = pool.filter(i => i.tier === pickedTier && !globalDrawnItems.includes(i.id));
+            
+            if(filteredPool.length === 0) {
+                filteredPool = pool.filter(i => i.tier === pickedTier);
+                globalDrawnItems = globalDrawnItems.filter(drawnId => !filteredPool.find(p => p.id === drawnId));
+            }
+            if(filteredPool.length === 0) filteredPool = pool; 
+            
+            let itemTemplate = filteredPool[Math.floor(Math.random() * filteredPool.length)];
+            let item = JSON.parse(JSON.stringify(itemTemplate)); 
+            
+            if(item.randDmg) {
+                let rolledDmg = Math.floor(Math.random() * (item.randDmg[1] - item.randDmg[0] + 1)) + item.randDmg[0];
+                item.flatDmg = rolledDmg; 
+                item.name += ` (-${rolledDmg} HP)`;
+                item.desc = item.desc.replace("ngẫu nhiên", rolledDmg.toString());
+            }
+            if(item.randHeal) {
+                let rolledHeal = Math.floor(Math.random() * (item.randHeal[1] - item.randHeal[0] + 1)) + item.randHeal[0];
+                item.flatHeal = rolledHeal; 
+                item.name += ` (+${rolledHeal} HP)`;
+                item.desc = item.desc.replace("ngẫu nhiên", rolledHeal.toString());
+            }
+
+            db.ref('teamsData/'+myTeam).set(myT); 
+            
+            globalDrawnItems.push(item.id);
+            db.ref('drawnItems').set(globalDrawnItems); 
+
+            db.ref('chestItem').set(item);
+            
+            if (item.type === "target") db.ref('state').set('targeting'); 
+            else applyItemEffect(myTeam, myTeam, item); 
+        }
+
+        function playerSelectTarget(targetId) { 
+            if (targetId === myTeam) {
+                alert("❌ Bạn KHÔNG THỂ nhắm mục tiêu vào TỔ CỦA MÌNH! Hãy chọn một Tổ khác!");
+                return;
+            }
+            applyItemEffect(myTeam, targetId, localChestItem); 
+        }
+
+        function dealDmg(actor, target, flat, perc) {
+            let dmg = flat;
+            if(perc > 0) dmg = Math.floor(target.hp * perc);
+            if(actor.gambit) dmg *= 2;
+            if(target.x2) { dmg *= 2; target.x2 = false; }
+            return dmg;
+        }
+
+        function healHp(actor, flat, perc) {
+            let amt = flat;
+            if(perc > 0) amt = Math.floor((100 - actor.hp) * perc);
+            if(actor.gambit) amt *= 2;
+            if(actor.inflation) amt = Math.floor(amt * 0.5);
+            return amt;
+        }
+
+        function applyItemEffect(actorId, targetId, item) {
+            let teams = localTeamsData;
+            let actor = teams[actorId];
+            let target = teams[targetId];
+            let detailMsg = "";
+            
+            let aName = `<b style="color:var(--t${actorId})">${myName} (Tổ ${actorId})</b>`;
+            let tName = `<b style="color:var(--t${targetId})">Tổ ${targetId}</b>`;
+
+            if(item.flatDmg || item.percDmg) {
+                let dmgTarget = (item.type === "self") ? actor : target; 
+                let nameTarget = (item.type === "self") ? `<b style="color:var(--t${actorId})">Tổ ${actorId}</b>` : tName;
+                
+                let dmg = dealDmg(actor, dmgTarget, item.flatDmg||0, item.percDmg||0);
+                
+                if(dmgTarget.invincible && dmgTarget.invincible > 0) {
+                    detailMsg = `⛪ THÁNH ĐƯỜNG đã bảo hộ hoàn toàn cho ${nameTarget}! Miễn nhiễm sát thương!`;
+                }
+                else if(dmgTarget.shield) { 
+                    dmgTarget.shield = false; 
+                    detailMsg = `🛡️ ${nameTarget} dùng KHIÊN đỡ được sát thương!`; 
+                }
+                else {
+                    dmgTarget.hp = Math.max(0, dmgTarget.hp - dmg);
+                    
+                    if(item.type === "target") detailMsg = `💥 ${aName} chém ${tName} mất ${dmg} HP!`;
+                    else detailMsg = `💀 Đen đủi! ${nameTarget} tự làm mất ${dmg} HP!`;
+                    
+                    if(dmgTarget.linkTarget > 0 && teams[dmgTarget.linkTarget]) {
+                        teams[dmgTarget.linkTarget].hp = Math.max(0, teams[dmgTarget.linkTarget].hp - dmg);
+                        detailMsg += `<br>🔗 Liên đới: Tổ ${dmgTarget.linkTarget} mất ${dmg} HP!`;
+                    }
+                    if(item.id === "vampire") { let leech = Math.floor(dmg/2); actor.hp+=leech; detailMsg += `<br>🧛 Tổ ${actorId} hút về +${leech}HP!`;}
+                }
+                actor.gambit = false;
+            }
+            
+            else if(item.flatHeal || item.percHeal) {
+                let amt = healHp(actor, item.flatHeal||0, item.percHeal||0);
+                actor.hp += amt;
+                detailMsg = `💚 Tuyệt vời! Tổ ${actorId} được hồi ${amt} HP!`;
+                actor.gambit = false;
+            }
+
+            else if(item.id === "shield") { actor.shield = true; detailMsg = `🛡️ Tổ ${actorId} đã kích hoạt KHIÊN BẢO VỆ!`; }
+            else if(item.id === "freeze") { target.frozen = true; detailMsg = `❄️ Chet! ${aName} đã ĐÓNG BĂNG ${tName} ở câu sau!`; }
+            else if(item.id === "lucky_epic") { actor.luckyBuff = true; detailMsg = `🍀 Chúc phúc: Lượt trả lời đúng sau của Tổ ${actorId} chắc chắn >= EPIC!`; }
+            else if(item.id === "guarantee_legend") { actor.guaranteeLegend = true; detailMsg = `🎫 Giao dịch Đen: Lượt đúng sau của Tổ ${actorId} CHẮC CHẮN MỞ RA LEGEND!`; }
+            else if(item.id === "swap") { let tmp = actor.hp; actor.hp = target.hp; target.hp = tmp; detailMsg = `🔄 Cú lừa ngoạn mục! ${aName} đã ĐỔI MÁU Tổ mình với ${tName}!`; }
+            else if(item.id === "revive") { actor.revive = true; detailMsg = `💎 Tổ ${actorId} đã trang bị Giáp Hồi Sinh!`; }
+            else if(item.id === "phoenix") { actor.phoenix = true; detailMsg = `🔥 Tổ ${actorId} đã tìm thấy Phượng Hoàng Cốt!`; }
+            else if(item.id === "glory") { actor.hp = Math.max(actor.hp, 100); actor.shield = true; detailMsg = `🌟 HÀO QUANG VĨNH CỬU chiếu rọi: Tổ ${actorId} FULL 100 HP & Nhận Khiên!`; }
+            else if(item.id === "temple") { actor.invincible = 2; detailMsg = `⛪ THÁNH ĐƯỜNG GIÁNG LÂM: Tổ ${actorId} Bất tử trong 2 câu tiếp theo!`; }
+            else if(item.id === "tax") { let s=0; for(let i=1;i<=4;i++)if(i!=actorId && teams[i].hp>0){teams[i].hp=Math.max(0,teams[i].hp-15); s+=15;} actor.hp+=s; detailMsg=`💸 Thu Thuế! Lãnh chúa Tổ ${actorId} cướp được tổng cộng ${s} HP từ các Tổ khác!`; }
+            
+            // CHỈNH SỬA HỐ ĐEN (1 HP, NHẬN Ý CHÍ, NHẬN KHIÊN)
+            else if(item.id === "blackhole") { 
+                actor.hp = 1; 
+                actor.willPower = true; 
+                actor.shield = true;
+                detailMsg = `🌌 Lời nguyền Hố Đen: Máu Tổ ${actorId} về 1! Bộc phát Ý Chí (+20HP/câu ĐÚNG) & Nhận 1 KHIÊN MIỄN TỬ!`; 
+            }
+            
+            else if(item.id === "gaia") { for(let i=1;i<=4;i++) if(teams[i].hp>0) teams[i].hp=Math.max(1,Math.floor(teams[i].hp*0.7)); detailMsg=`🌋 Cơn thịnh nộ của Thần Đất: TẤT CẢ TỔ TRÊN SÂN MẤT 30% MÁU!`; }
+            else if(item.id === "joker") { let tmp=actor.hp; actor.hp=target.hp; target.hp=tmp; detailMsg=`🤡 Trò đùa của Joker: Kẻ xui xẻo Tổ ${actorId} bị ép HOÁN ĐỔI MÁU với ${tName}!`; }
+            else if(item.id === "poison") { actor.poison = 3; detailMsg = `🐍 Rắn độc cắn: Tổ ${actorId} Trúng Độc (-5HP/câu trong 3 câu)!`; }
+            else if(item.id === "volcano") { actor.volcano = true; detailMsg = `🔥 Cảnh báo: Tổ ${actorId} đứng trên Núi Lửa (-10HP/câu cho đến khi trả lời đúng)!`; }
+            else if(item.id === "inflation") { actor.inflation = true; detailMsg = `📉 Kinh tế suy thoái: Tổ ${actorId} dính Lạm Phát (Hồi máu giảm 50%)!`; }
+            else if(item.id === "chains") { actor.linkTarget = targetId; detailMsg = `🔗 Sợi xích địa ngục: ${aName} đã trói mạng sống Tổ mình vào ${tName}!`; }
+            else if(item.id === "strip") { actor.shield = false; actor.luckyBuff = false; actor.guaranteeLegend = false; detailMsg = `🌪️ Bão tố: Gió Độc cuốn bay mọi bùa lợi bảo vệ của Tổ ${actorId}!`; }
+            else if(item.id === "fog") { detailMsg = `🌫️ Che mắt: Tổ ${actorId} trúng Sương Mù, hãy cẩn thận ở câu tiếp theo!`; }
+            else if(item.id === "g27") { actor.invest = 5; actor.hp -= 50; detailMsg = `📈 Tổ ${actorId} mạnh tay ĐẦU TƯ 50 HP. Sau 5 câu sống sót sẽ nhận lại 200 HP!`; }
+            else if(item.id === "g28") { target.hp += 80; detailMsg = `📜 Lệnh Di Chúc: ${aName} để lại tài sản giúp ${tName} hồi phục 80 HP!`; }
+            else if(item.id === "g20") { actor.savings = true; detailMsg = `🏦 Sổ Tiết Kiệm: Từ giờ Tổ ${actorId} tự cộng 5 HP mỗi lượt!`; }
+            else if(item.id === "b21") { actor.deathBomb = true; detailMsg = `💣 Kích hoạt ĐÁNH BOM CẢM TỬ: Nếu Tổ ${actorId} chết, tất cả Tổ khác mất 20% máu!`; }
+
+            for(let i=1;i<=4;i++){
+                if(teams[i].hp<=0){
+                    if(teams[i].phoenix){teams[i].hp=100; teams[i].phoenix=false; detailMsg+=`<br>🔥 Phượng Hoàng Cốt cứu Tổ ${i} sống lại từ đống tro tàn!`;}
+                    else if(teams[i].revive){teams[i].hp=30; teams[i].revive=false; detailMsg+=`<br>💎 Giáp Hồi Sinh cứu mạng Tổ ${i}!`;}
+                    else if(teams[i].deathBomb){
+                        teams[i].deathBomb = false; detailMsg += `<br>💥 BOM CẢM TỬ NỔ! Các Tổ còn lại mất 20% máu!`;
+                        for(let j=1; j<=4; j++) if(j!=i && teams[j].hp>0) teams[j].hp = Math.max(1, Math.floor(teams[j].hp * 0.8));
+                    }
+                }
+            }
+
+            db.ref('teamsData').set(teams);
+            db.ref('actionResult').set({ actor: `Tổ ${actorId}`, target: tName, item: item.name, desc: item.desc, detail: detailMsg, tier: item.tier });
+
+            setTimeout(() => { if(!checkWinCondition(teams)) db.ref('state').set('resolved'); }, 500);
+        }
+    </script>
+</body>
+</html>
