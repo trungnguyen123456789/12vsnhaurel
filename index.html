@@ -216,17 +216,45 @@
         // --- BỘ SƯU TẬP VẬT PHẨM MỚI (CỘNG GỘP VÀO CŨ) ---
         const goodItems = [
             // CÁC ITEM CŨ CỦA BẠN
+            // --- 20 ITEM BUFF MÁU & GIÁP (THÊM MỚI) ---
+            // TIER COMMON (5)
+            { id: "n_h1", name: "🧋 TRÀ SỮA FULL TOPPING", desc: "Nạp đường gấp: Hồi phục 25 HP.", type: "self", tier: "Common", flatHeal: 25 },
+            { id: "n_h2", name: "🍜 MÌ TÔM TRỨNG", desc: "Cứu đói đêm khuya: Hồi phục 30 HP.", type: "self", tier: "Common", flatHeal: 30 },
+            { id: "n_h3", name: "🩹 BĂNG CÁ NHÂN", desc: "Cầm máu sơ sơ: Hồi phục 20 HP.", type: "self", tier: "Common", flatHeal: 20 },
+            { id: "n_h4", name: "🛌 NGỦ NƯỚNG", desc: "Đánh giấc 5 phút: Hồi ngẫu nhiên từ 15 đến 35 HP.", type: "self", tier: "Common", randHeal: [15, 35] },
+            { id: "n_h5", name: "🪖 MŨ BẢO HIỂM", desc: "An toàn là bạn: Nhận 1 KHIÊN BẢO VỆ chặn đòn tiếp theo.", type: "self", tier: "Common", grantShield: true },
+
+            // TIER EPIC (5)
+            { id: "n_h6", name: "🍲 LẨU THÁI SIÊU CAY", desc: "Ấm bụng: Hồi phục 50 HP.", type: "self", tier: "Epic", flatHeal: 50 },
+            { id: "n_h7", name: "🚑 HỘP CỨU THƯƠNG", desc: "Sơ cứu chuyên nghiệp: Hồi phục 60 HP.", type: "self", tier: "Epic", flatHeal: 60 },
+            { id: "n_h8", name: "🛡️ ÁO CHỐNG ĐẠN", desc: "Phòng thủ vững chắc: Nhận 1 KHIÊN và hồi 20 HP.", type: "self", tier: "Epic", grantShield: true, flatHeal: 20 },
+            { id: "n_h9", name: "💊 THUỐC BỔ NÃO", desc: "Thông suốt: Hồi 30% lượng máu ĐÃ MẤT.", type: "self", tier: "Epic", percHeal: 0.3 },
+            { id: "n_h10", name: "🍎 TRÁI CÁM DỖ", desc: "Đánh cược nhân phẩm: Hồi ngẫu nhiên từ 40 đến 70 HP.", type: "self", tier: "Epic", randHeal: [40, 70] },
+
+            // TIER VIP (5)
+            { id: "n_h11", name: "🍱 SƠN HÀO HẢI VỊ", desc: "Đại tiệc hoàng gia: Hồi phục mạnh mẽ 80 HP.", type: "self", tier: "VIP", flatHeal: 80 },
+            { id: "n_h12", name: "👼 NỤ HÔN THIÊN THẦN", desc: "Phép màu: Hồi phục 60% lượng máu ĐÃ MẤT.", type: "self", tier: "VIP", percHeal: 0.6 },
+            { id: "n_h13", name: "🏯 TƯỜNG THÀNH", desc: "Phòng thủ tuyệt đối: Nhận 1 KHIÊN và hồi 50 HP.", type: "self", tier: "VIP", grantShield: true, flatHeal: 50 },
+            { id: "n_h14", name: "🩸 HUYẾT THANH SIÊU CHIẾN BINH", desc: "Khai mở giới hạn: Truyền thẳng vào tĩnh mạch, hồi 75 HP.", type: "self", tier: "VIP", flatHeal: 75 },
+            { id: "n_h15", name: "🛡️ KHIÊN CAPTAIN", desc: "Vật liệu Vibranium: Nhận 1 KHIÊN và hồi ngẫu nhiên 30-60 HP.", type: "self", tier: "VIP", grantShield: true, randHeal: [30, 60] },
+
+            // TIER LEGEND (5)
+            { id: "n_h16", name: "💖 TRÁI TIM YÊU THƯƠNG", desc: "Chân ái: Hồi 100% lượng máu đã mất (Trở về FULL 100 HP).", type: "self", tier: "Legend", percHeal: 1.0 },
+            { id: "n_h17", name: "🏰 PHÁO ĐÀI BẤT DIỆT", desc: "Thành đồng vách sắt: Hồi 50 HP và MIỄN NHIỄM mọi sát thương trong 2 câu.", type: "self", tier: "Legend", flatHeal: 50, grantInvincible: 2 },
+            { id: "n_h18", name: "🌳 CÂY SINH MỆNH YGGDRASIL", desc: "Sức sống mãnh liệt: Hồi 100 HP và cấp 1 KHIÊN BẢO VỆ.", type: "self", tier: "Legend", flatHeal: 100, grantShield: true },
+            { id: "n_h19", name: "🛡️ TẤM KHIÊN AEGIS", desc: "Bảo hộ thần thánh: Tổ bạn MIỄN NHIỄM mọi sát thương trong 3 câu hỏi!", type: "self", tier: "Legend", grantInvincible: 3 },
+            { id: "n_h20", name: "👼 SỰ BẢO HỘ CỦA CHÚA", desc: "Ân sủng: Hồi 80% máu đã mất và BẤT TỬ trong 1 câu hỏi.", type: "self", tier: "Legend", percHeal: 0.8, grantInvincible: 1 }
             { id: "g1", name: "🗡️ KIẾM GỖ", desc: "Sát thương nhẹ: Chém 1 tổ mục tiêu mất 20 HP.", type: "target", tier: "Common", flatDmg: 20 },
             { id: "g2", name: "🍵 TRÀ ĐÁ", desc: "Giải khát cơ bản: Hồi phục ngay lập tức 20 HP cho tổ.", type: "self", tier: "Common", flatHeal: 20 },
             { id: "g3", name: "🧧 LÌ XÌ NHỎ", desc: "Thử vận may: Nhận ngẫu nhiên từ 10 đến 30 HP.", type: "self", tier: "Common", randHeal: [10, 30] },
             { id: "g4", name: "🧣 ÁO LEN", desc: "Giữ ấm cơ thể: Hồi phục 30 HP.", type: "self", tier: "Common", flatHeal: 30 },
             { id: "g5", name: "💊 VIÊN C SỦI", desc: "Tăng sức đề kháng: Hồi 15 HP.", type: "self", tier: "Common", flatHeal: 15 },
-            { id: "g6", name: "🥯 BÁNH MÌ", desc: "Lót dạ lúc đói: Hồi 10 HP.", type: "self", tier: "Common", flatHeal: 10 },
+            { id: "g6", name: "🥯 BÁNH MÌ", desc: "Lót dạ lúc đói: Hồi 10 HP.", type: "self", tier: "Common", flatHeal: 15},
             { id: "g7", name: "🏹 CUNG TIÊN", desc: "Bắn từ xa: Khến 1 Tổ mục tiêu mất 15 HP.", type: "target", tier: "Common", flatDmg: 15 },
             { id: "shield", name: "🛡️ KHIÊN ÁNH SÁNG", desc: "Bảo vệ: Chặn hoàn toàn 1 đòn tấn công bất kỳ vào Tổ bạn.", type: "self", tier: "Epic" },
             { id: "vampire", name: "🧛 MA CÀ RỒNG", desc: "Hút máu: Chém mục tiêu 30 HP, Tổ bạn được hồi lại 15 HP.", type: "target", tier: "Epic", flatDmg: 30 },
             { id: "lucky_epic", name: "🍀 CỎ 4 LÁ", desc: "Chúc phúc: Lượt trả lời đúng tiếp theo CHẮC CHẮN mở rương từ EPIC trở lên.", type: "self", tier: "Epic" },
-            { id: "g12", name: "🧪 HUYẾT THANH", desc: "Thanh tẩy: Hồi ngẫu nhiên HP và xóa cảm giác sợ hãi.", type: "self", tier: "Epic", randHeal: [25, 45] },
+            { id: "g12", name: "🧪 HUYẾT THANH", desc: "Thanh tẩy: Hồi ngẫu nhiên HP và xóa cảm giác sợ hãi.", type: "self", tier: "Epic", randHeal: [60, 45] },
             { id: "g13", name: "🗡️ KIẾM SẮT", desc: "Vũ khí sắc bén: Chém mục tiêu mất 40 HP.", type: "target", tier: "Epic", flatDmg: 40 },
             { id: "g14", name: "💖 NƯỚC THẦN", desc: "Dòng suối sinh mệnh: Hồi phục mạnh mẽ 45 HP.", type: "self", tier: "Epic", flatHeal: 45 },
             { id: "g20", name: "🏦 SỔ TIẾT KIỆM", desc: "Sinh lời: Từ giờ mỗi lượt trôi qua tự động cộng 5 HP cho Tổ bạn.", type: "self", tier: "Epic" },
@@ -291,11 +319,11 @@
 
             // TIER LEGEND (10)
             { id: "n_g41", name: "☢️ BOM NGUYÊN TỬ MINI", desc: "Hủy diệt: Xóa sổ 70% MÁU HIỆN TẠI của mục tiêu.", type: "target", tier: "Legend", percDmg: 0.7 },
-            { id: "n_g42", name: "👹 TRIỆU HỒI QUÁI THÚ", desc: "Thả quái vật Kraken nuốt chửng 80 HP của mục tiêu.", type: "target", tier: "Legend", flatDmg: 80 },
+            { id: "n_g42", name: "👹 TRIỆU HỒI QUÁI THÚ", desc: "Thả quái vật Kraken nuốt chửng 60 HP của mục tiêu.", type: "target", tier: "Legend", flatDmg: 60 },
             { id: "n_g43", name: "🎎 LỜI NGUYỀN VOODOO", desc: "Đâm kim vào búp bê, mục tiêu đau đớn mất 50% MÁU HIỆN TẠI.", type: "target", tier: "Legend", percDmg: 0.5 },
-            { id: "n_g44", name: "🌌 LỖ ĐEN THU NHỎ", desc: "Hút vạn vật: Xé toạc 60% MÁU HIỆN TẠI của đối thủ.", type: "target", tier: "Legend", percDmg: 0.6 },
+            { id: "n_g44", name: "🌌 LỖ ĐEN THU NHỎ", desc: "Hút vạn vật: Xé toạc 55% MÁU HIỆN TẠI của đối thủ.", type: "target", tier: "Legend", percDmg: 0.55},
             { id: "n_g45", name: "빔 TIA HỦY DIỆT", desc: "Bắn chưởng Kamehameha, thổi bay 90 HP.", type: "target", tier: "Legend", flatDmg: 90 },
-            { id: "n_g46", name: "⚔️ THÁNH KIẾM EXCALIBUR", desc: "Nhát chém huyền thoại chia đôi bầu trời, bay màu 80 HP.", type: "target", tier: "Legend", flatDmg: 80 },
+            { id: "n_g46", name: "⚔️ THÁNH KIẾM EXCALIBUR", desc: "Nhát chém huyền thoại chia đôi bầu trời, bay màu 50 HP.", type: "target", tier: "Legend", flatDmg: 50 },
             { id: "n_g47", name: "🐉 HƠI THỞ RỒNG ĐEN", desc: "Dung nham hắc ám: Trừ 60% MÁU HIỆN TẠI.", type: "target", tier: "Legend", percDmg: 0.6 },
             { id: "n_g48", name: "🦶 NỘ LONG CƯỚC", desc: "Cú đá thần sầu sút đối thủ bay lên trời, trừ 75 HP.", type: "target", tier: "Legend", flatDmg: 75 },
             { id: "n_g49", name: "⚖️ ÁN TỬ HÌNH", desc: "Phán quyết từ thiên đàng: Trừ 65% MÁU HIỆN TẠI.", type: "target", tier: "Legend", percDmg: 0.65 },
@@ -356,28 +384,28 @@
             { id: "n_b30", name: "🤧 TRÚNG GIÓ ĐỘC", desc: "Tắm khuya trúng gió nằm bệt trên giường, trừ 30 HP.", type: "self", tier: "Epic", flatDmg: 30 },
 
             // TIER VIP (10)
-            { id: "n_b31", name: "🩸 LỜI NGUYỀN RỈ MÁU", desc: "Vết thương không thể cầm máu, tụt thê thảm 50 HP.", type: "self", tier: "VIP", flatDmg: 50 },
+            { id: "n_b31", name: "🩸 LỜI NGUYỀN RỈ MÁU", desc: "Vết thương không thể cầm máu, tụt thê thảm 20 HP.", type: "self", tier: "VIP", flatDmg: 20 },
             { id: "n_b32", name: "🗡️ ÁM SÁT HỤT", desc: "Bị Ninja chém lén sau lưng trúng chỗ hiểm, mất 25% MÁU HIỆN TẠI.", type: "self", tier: "VIP", percDmg: 0.25 },
             { id: "n_b33", name: "🧛 MA CÀ RỒNG CẮN CO", desc: "Bị hút sinh lực giữa đêm, mất 30% MÁU HIỆN TẠI.", type: "self", tier: "VIP", percDmg: 0.3 },
             { id: "n_b34", name: "♨️ NỔ LÒ VI SÓNG", desc: "Cho quả trứng vào lò vi sóng quay và BÙM! Trừ 55 HP.", type: "self", tier: "VIP", flatDmg: 55 },
             { id: "n_b35", name: "☄️ SAO CHỔI ĐÂM TRÚNG NHÀ", desc: "Tai bay vạ gió, tự nhiên thiên thạch rớt ngay nhà. Trừ 60 HP.", type: "self", tier: "VIP", flatDmg: 60 },
-            { id: "n_b36", name: "👻 MẤT LINH HỒN", desc: "Bị quỷ dữ đoạt hồn, trở nên điên dại mất 35% MÁU HIỆN TẠI.", type: "self", tier: "VIP", percDmg: 0.35 },
+            { id: "n_b36", name: "👻 MẤT LINH HỒN", desc: "Bị quỷ dữ đoạt hồn, trở nên điên dại mất 15% MÁU HIỆN TẠI.", type: "self", tier: "VIP", percDmg: 0.15 },
             { id: "n_b37", name: "☢️ NHIỄM PHÓNG XẠ", desc: "Đứng gần khu hạt nhân bị đột biến tế bào, trừ 40 HP.", type: "self", tier: "VIP", flatDmg: 40 },
             { id: "n_b38", name: "🏠 HỎA HOẠN KINH HOÀNG", desc: "Cháy nhà ra mặt chuột, mất sạch tài sản và 30% MÁU HIỆN TẠI.", type: "self", tier: "VIP", percDmg: 0.3 },
-            { id: "n_b39", name: "⏳ BOM NỔ CHẬM", desc: "Không gỡ kịp bom gài trong cặp, bùm nát bét trừ 65 HP.", type: "self", tier: "VIP", flatDmg: 65 },
-            { id: "n_b40", name: "🌊 THỦY TRIỀU ĐỎ", desc: "Nhiễm độc từ nguồn nước ô nhiễm nặng, trừ 50 HP.", type: "self", tier: "VIP", flatDmg: 50 },
+            { id: "n_b39", name: "⏳ BOM NỔ CHẬM", desc: "Không gỡ kịp bom gài trong cặp, bùm nát bét trừ 35 HP.", type: "self", tier: "VIP", flatDmg: 35 },
+            { id: "n_b40", name: "🌊 THỦY TRIỀU ĐỎ", desc: "Nhiễm độc từ nguồn nước ô nhiễm nặng, trừ 30 HP.", type: "self", tier: "VIP", flatDmg: 30 },
 
             // TIER LEGEND (10)
-            { id: "n_b41", name: "🔴 NÚT BẤM TỰ HỦY", desc: "Nghịch dại bấm nhầm nút tự hủy căn cứ. Bay 70% MÁU HIỆN TẠI.", type: "self", tier: "Legend", percDmg: 0.7 },
-            { id: "n_b42", name: "🛕 LỜI NGUYỀN PHARAOH", desc: "Mở hòm kho báu dính phải nguyền rủa cổ đại, mất 80 HP.", type: "self", tier: "Legend", flatDmg: 80 },
+            { id: "n_b41", name: "🔴 NÚT BẤM TỰ HỦY", desc: "Nghịch dại bấm nhầm nút tự hủy căn cứ. Bay 35% MÁU HIỆN TẠI.", type: "self", tier: "Legend", percDmg: 0.35 },
+            { id: "n_b42", name: "🛕 LỜI NGUYỀN PHARAOH", desc: "Mở hòm kho báu dính phải nguyền rủa cổ đại, mất 30 HP.", type: "self", tier: "Legend", flatDmg: 30 },
             { id: "n_b43", name: "⛩️ CỔNG ĐỊA NGỤC", desc: "Vô tình đánh thức chúa tể ác quỷ, bị đày đọa mất 50% MÁU HIỆN TẠI.", type: "self", tier: "Legend", percDmg: 0.5 },
             { id: "n_b44", name: "🗿 ÁNH NHÌN HÓA ĐÁ", desc: "Chạm mắt với Medusa, cơ thể hóa thạch vỡ vụn. Trừ 60% MÁU HIỆN TẠI.", type: "self", tier: "Legend", percDmg: 0.6 },
-            { id: "n_b45", name: "🧠 MẤT KẾT NỐI NÃO BỘ", desc: "Hệ thần kinh bị hack, cơ thể ngưng hoạt động. Mất 90 HP.", type: "self", tier: "Legend", flatDmg: 90 },
-            { id: "n_b46", name: "🌍 TRÁI ĐẤT DIỆT VONG", desc: "Một hành tinh khác va chạm với Trái Đất, bạn mất 95 HP.", type: "self", tier: "Legend", flatDmg: 95 },
-            { id: "n_b47", name: "🩸 HIẾN TẾ MA VƯƠNG", desc: "Bị bế đi làm vật hiến tế sống, rút kiệt 60% MÁU HIỆN TẠI.", type: "self", tier: "Legend", percDmg: 0.6 },
-            { id: "n_b48", name: "🧘 TẨU HỎA NHẬP MA", desc: "Luyện công sai cách kinh mạch đứt đoạn, phun máu trừ 75 HP.", type: "self", tier: "Legend", flatDmg: 75 },
-            { id: "n_b49", name: "🗡️ LƯỠI GƯƠM TỰ VẪN", desc: "Bị tâm thần phân liệt tự lấy kiếm đâm chém mình. Mất 65% MÁU HIỆN TẠI.", type: "self", tier: "Legend", percDmg: 0.65 },
-            { id: "n_b50", name: "🌌 TRỜI SẬP", desc: "Bầu trời đổ sụp đè nát sinh linh, cướp đi 80% MÁU HIỆN TẠI.", type: "self", tier: "Legend", percDmg: 0.8 }
+            { id: "n_b45", name: "🧠 MẤT KẾT NỐI NÃO BỘ", desc: "Hệ thần kinh bị hack, cơ thể ngưng hoạt động. Mất 40% HP.", type: "self", tier: "Legend", percDmg: 0.4 },
+            { id: "n_b46", name: "🌍 TRÁI ĐẤT DIỆT VONG", desc: "Một hành tinh khác va chạm với Trái Đất, bạn mất 80% HP.", type: "self", tier: "Legend", percDmg: 0.8  },
+            { id: "n_b47", name: "🩸 HIẾN TẾ MA VƯƠNG", desc: "Bị bế đi làm vật hiến tế sống, rút kiệt 30% MÁU HIỆN TẠI.", type: "self", tier: "Legend", percDmg: 0.3 },
+            { id: "n_b48", name: "🧘 TẨU HỎA NHẬP MA", desc: "Luyện công sai cách kinh mạch đứt đoạn, phun máu trừ 45% HP.", type: "self", tier: "Legend", percDmg: 0.45 },
+            { id: "n_b49", name: "🗡️ LƯỠI GƯƠM TỰ VẪN", desc: "Bị tâm thần phân liệt tự lấy kiếm đâm chém mình. Mất 55% MÁU HIỆN TẠI.", type: "self", tier: "Legend", percDmg: 0.55 },
+            { id: "n_b50", name: "🌌 TRỜI SẬP", desc: "Bầu trời đổ sụp đè nát sinh linh, cướp đi 60% MÁU HIỆN TẠI.", type: "self", tier: "Legend", percDmg: 0.6 }
         ];
 
         let myRole = "", myTeam = 0, myName = "", currentQuestion = null;
@@ -815,11 +843,23 @@
                 actor.gambit = false;
             }
             
-            else if(item.flatHeal || item.percHeal) {
-                let amt = healHp(actor, item.flatHeal||0, item.percHeal||0);
-                actor.hp += amt;
-                detailMsg = `💚 Tuyệt vời! Tổ ${actorId} được hồi ${amt} HP!`;
-                actor.gambit = false;
+            else if(item.flatHeal || item.percHeal || item.grantShield || item.grantInvincible) {
+                let msgParts = [];
+                if(item.flatHeal || item.percHeal) {
+                    let amt = healHp(actor, item.flatHeal||0, item.percHeal||0);
+                    actor.hp += amt;
+                    msgParts.push(`hồi ${amt} HP`);
+                    actor.gambit = false;
+                }
+                if(item.grantShield) {
+                    actor.shield = true;
+                    msgParts.push(`nhận 1 KHIÊN 🛡️`);
+                }
+                if(item.grantInvincible) {
+                    actor.invincible = item.grantInvincible;
+                    msgParts.push(`BẤT TỬ ${item.grantInvincible} câu ⛪`);
+                }
+                detailMsg = `💚 Tuyệt vời! Tổ ${actorId} ${msgParts.join(" và ")}!`;
             }
 
             else if(item.id === "shield") { actor.shield = true; detailMsg = `🛡️ Tổ ${actorId} đã kích hoạt KHIÊN BẢO VỆ!`; }
@@ -865,3 +905,4 @@
     </script>
 </body>
 </html>
+
